@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BD2 Asset Browser</title>
+    <!-- Cloudflare Web Analytics: only load over http(s); skip when opened via file:// -->
+    <script>
+      (function () {
+        if (location.protocol !== "http:" && location.protocol !== "https:") return;
+        var s = document.createElement("script");
+        s.defer = true;
+        s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+        s.setAttribute("data-cf-beacon", '{"token": "2112f24209e14c9f9e9fb05c1308daae"}');
+        document.head.appendChild(s);
+      })();
+    </script>
 </head>
 <body>
     <div id="root"></div>

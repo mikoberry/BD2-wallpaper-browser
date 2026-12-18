@@ -2,7 +2,7 @@
   "overlay": {
     "accent": "#ff4d4d",
     "clock": {
-      "enabled": true,
+      "enabled": false,
       "placement": "card",
       "color": "",
       "anchor": "center-left",
@@ -34,7 +34,7 @@
       "curve": 1
     },
     "albumArt": {
-      "enabled": true,
+      "enabled": false,
       "variant": "type",
       "color": "",
       "textColor": "",
@@ -48,7 +48,7 @@
       }
     },
     "ambient": {
-      "enabled": true,
+      "enabled": false,
       "variant": "snow",
       "color": "",
       "density": 100,

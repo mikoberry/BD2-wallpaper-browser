@@ -39,7 +39,7 @@ function packRoots(data: DetailData): string[] {
 export default function App() {
     const locale = useSyncExternalStore(subscribeLocale, getLocale, getLocale);
 
-    const [config, setConfig] = useState<Config>(() => C.loadConfig());
+    const [config] = useState<Config>(() => C.loadConfig());
     const [meta, setMeta] = useState("");
     const [skins, setSkins] = useState<SkinGroup[]>([]);
     const [currentGroup, setCurrentGroup] = useState<string | null>(null);
@@ -187,12 +187,6 @@ export default function App() {
         // Only run once on mount; manual refresh goes through the buttons.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-
-    const saveConfig = useCallback((next: Config) => {
-        C.saveConfig(next);
-        setConfig(next);
-        void loadSkins(true, next);
-    }, [loadSkins]);
 
     // ---------------------------------------------------------------- detail ----
     const loadPackageStatus = useCallback(async (data: DetailData, cfg: Config = config) => {
@@ -410,13 +404,7 @@ export default function App() {
 
     return (
         <>
-            <Header
-                config={config}
-                locale={locale}
-                meta={meta}
-                onSaveConfig={saveConfig}
-                onRefreshIndex={() => void loadSkins(true)}
-            />
+            <Header locale={locale} meta={meta} />
             <main>
                 <SkinList
                     skins={skins}

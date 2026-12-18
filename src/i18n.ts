@@ -12,15 +12,7 @@ export type Locale = (typeof LOCALES)[number]["code"];
 type Strings = Partial<Record<Locale, string>>;
 const MESSAGES: Record<string, Strings> = {
     "app.title": { zh: "BD2 资源浏览器", en: "BD2 Asset Browser", ja: "BD2 アセットブラウザ", ko: "BD2 리소스 브라우저" },
-    "app.config": { zh: "配置", en: "Settings", ja: "設定", ko: "설정" },
     "app.language": { zh: "界面语言", en: "Language", ja: "表示言語", ko: "인터페이스 언어" },
-    "app.cdn": { zh: "CDN 地址", en: "CDN URL", ja: "CDN アドレス", ko: "CDN 주소" },
-    "app.localPublic": { zh: "本地 public 路径", en: "Local public path", ja: "ローカル public パス", ko: "로컬 public 경로" },
-    "app.concurrency": { zh: "并发数", en: "Concurrency", ja: "並列数", ko: "동시 다운로드 수" },
-    "app.indexeddbHint": { zh: "资源保存在浏览器本地（IndexedDB），无需 Node、无需启动服务。换浏览器或清理站点数据会丢失已下载资源。", en: "Assets are cached in this browser (IndexedDB) — no Node, no server. Switching browsers or clearing site data removes downloaded assets.", ja: "アセットはブラウザ内（IndexedDB）に保存されます。Node やサーバーは不要です。ブラウザ変更やサイトデータ削除でダウンロード済みアセットは失われます。", ko: "리소스는 이 브라우저(IndexedDB)에 캐시됩니다. Node나 서버가 필요 없습니다. 브라우저 변경이나 사이트 데이터 삭제 시 다운로드한 리소스가 사라집니다." },
-    "app.langs": { zh: "语音语种", en: "Voice languages", ja: "音声言語", ko: "음성 언어" },
-    "app.saveConfig": { zh: "保存配置", en: "Save settings", ja: "設定を保存", ko: "설정 저장" },
-    "app.refreshIndex": { zh: "刷新索引", en: "Refresh index", ja: "インデックスを更新", ko: "인덱스 새로고침" },
     "app.search": { zh: "搜索皮肤名 / 角色…", en: "Search skin / character…", ja: "スキン名 / キャラクターを検索…", ko: "스킨 이름 / 캐릭터 검색…" },
     "app.onlyMissing": { zh: "仅缺失", en: "Missing only", ja: "未ダウンロードのみ", ko: "누락만" },
     "app.onlyMissingTitle": { zh: "只显示含缺失资源的皮肤", en: "Show only skins with missing assets", ja: "未ダウンロードのアセットがあるスキンのみ表示", ko: "누락된 리소스가 있는 스킨만 표시" },

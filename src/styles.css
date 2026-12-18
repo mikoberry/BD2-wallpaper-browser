@@ -64,30 +64,6 @@ header {
   border: 1px solid var(--line); border-radius: 4px;
   padding: 3px 6px; font-size: 12px; cursor: pointer;
 }
-header details { margin-left: auto; }
-header summary { cursor: pointer; color: var(--accent); }
-.config-grid {
-  position: absolute;
-  right: 16px;
-  top: 100%;
-  z-index: 20;
-  width: 420px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 14px;
-  display: grid;
-  gap: 10px;
-  box-shadow: 0 12px 32px #0008;
-}
-.config-grid label { display: grid; gap: 4px; }
-.config-grid label.wide { grid-column: 1 / -1; color: var(--muted); font-size: 11px; }
-.config-grid input[type=text] { width: 100%; }
-.config-grid input:disabled { opacity: .65; cursor: not-allowed; }
-.config-grid .hint { color: var(--muted); font-size: 11px; line-height: 1.4; }
-.langs { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.langs > span { width: 100%; color: var(--muted); }
-.langs label { display: inline-flex; gap: 4px; align-items: center; }
 
 main { flex: 1; display: flex; min-height: 0; }
 aside {
@@ -254,7 +230,6 @@ td.kind { white-space: nowrap; }
     border-bottom: 1px solid var(--line);
   }
   header { flex-wrap: wrap; gap: 10px; }
-  .config-grid { width: min(420px, calc(100vw - 32px)); }
   .detail-head-top { flex-direction: column; gap: 8px; }
   .pack-head { flex-wrap: wrap; }
   .pack-buttons { width: 100%; justify-content: flex-start; }

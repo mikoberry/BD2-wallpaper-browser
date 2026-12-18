@@ -24,6 +24,9 @@ function configFor(
 ): string {
     let config: Record<string, unknown> = {};
     try { config = JSON.parse(code["wallpaper.config.json"] || "{}") as Record<string, unknown>; } catch { /* ignore */ }
+    // Tag the bundle with its skin id so the wallpaper namespaces localStorage
+    // by skin — two exported skins on the same origin must not share settings.
+    config.skinId = id;
     // Fold back whatever was chosen in a previous preview tab (posted to us
     // and held in memory) so reopening a preview restores the same look/voice
     // instead of falling back to the shipped factory config (empty overlay).
@@ -82,7 +85,7 @@ export function open(
     // preview tab into that constant so reopening restores the same look/voice
     // instead of falling back to the empty factory overlay.
     const app = bakeAppConfig(
-        String(code["assets/app.js"] || ""), overlay, composition,
+        String(code["assets/app.js"] || ""), overlay, composition, id,
     );
     const css = styleOf(code["index.html"]);
     // A blob URL cannot carry a query string: `blob:file:///uuid?debug=1` is
@@ -155,8 +158,9 @@ function bakeAppConfig(
     appJs: string,
     overlay: Record<string, unknown> | null,
     composition: Record<string, unknown> | null,
+    skinId: string,
 ): string {
-    if (!overlay && !composition) return appJs;
+    if (!overlay && !composition && !skinId) return appJs;
     const markerAt = appJs.indexOf(SHIPPED_MARKER);
     if (markerAt < 0) return appJs;
     const brace = appJs.lastIndexOf("{", markerAt);
@@ -170,6 +174,7 @@ function bakeAppConfig(
     } catch {
         return appJs;
     }
+    if (skinId) shipped.skinId = skinId;
     if (overlay) shipped.overlay = mergeRecord(shipped.overlay, overlay);
     if (composition) shipped.composition = mergeRecord(shipped.composition, composition);
     const replacement = JSON.stringify(shipped);
@@ -210,18 +215,20 @@ export function bakeConfig(
     entries: BundleEntry[],
     overlay: Record<string, unknown> | null,
     composition: Record<string, unknown> | null,
+    skinId: string,
 ): BundleEntry[] {
-    if (!overlay && !composition) return entries;
+    if (!overlay && !composition && !skinId) return entries;
     return entries.map((entry) => {
         if (entry.name === CONFIG_ENTRY) {
             let config: Record<string, unknown> = {};
             try { config = JSON.parse(String(entry.data) || "{}") as Record<string, unknown>; } catch { /* ignore */ }
+            if (skinId) config.skinId = skinId;
             if (overlay) config.overlay = mergeRecord(config.overlay, overlay);
             if (composition) config.composition = mergeRecord(config.composition, composition);
             return { ...entry, data: `${JSON.stringify(config, null, 2)}\n` };
         }
         if (entry.name === APP_ENTRY) {
-            return { ...entry, data: bakeAppConfig(String(entry.data), overlay, composition) };
+            return { ...entry, data: bakeAppConfig(String(entry.data), overlay, composition, skinId) };
         }
         return entry;
     });

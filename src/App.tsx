@@ -139,8 +139,10 @@ export default function App() {
     // bundle's wallpaper.config.json before zipping/publishing. They become the
     // shipped defaults; the user's own runtime settings live in localStorage
     // and are merged over these by the wallpaper, so nothing gets overwritten.
-    const bakePreview = useCallback((entries: Awaited<ReturnType<typeof C.buildExportEntries>>["entries"]) => {
-        return PV.bakeConfig(entries, previewOverlayRef.current, previewCompositionRef.current);
+    const bakePreview = useCallback((entries: Awaited<ReturnType<typeof C.buildExportEntries>>["entries"], id: string) => {
+        // id tags the bundle with its skin so localStorage keys are namespaced
+        // per skin; two exported skins sharing an origin won't cross-read.
+        return PV.bakeConfig(entries, previewOverlayRef.current, previewCompositionRef.current, id);
     }, []);
 
     const pruneCacheIfNeeded = useCallback(async (keepUrls: string[]) => {
@@ -317,7 +319,7 @@ export default function App() {
         try {
             const { entries, unique } = await buildBundle(id);
             appendLog(t("app.exportDedup", { n: unique, entries: entries.length }));
-            const baked = bakePreview(entries);
+            const baked = bakePreview(entries, id);
             if (baked !== entries) appendLog(t("app.overlayBaked"));
             const zip = ZIP.makeZip(baked);
             triggerDownload(zip, `${id}-web.zip`);
@@ -346,7 +348,7 @@ export default function App() {
     }, [buildBundle, appendLog, replaceLog]);
 
     const exportWeZip = useCallback((id: string, entries: Awaited<ReturnType<typeof C.buildExportEntries>>["entries"], title: string) => {
-        const baked = bakePreview(entries);
+        const baked = bakePreview(entries, id);
         if (baked !== entries) appendLog(t("app.overlayBaked"));
         const zip = ZIP.makeZip(WE.zipEntries(baked, title, id));
         const name = `${id}-lite-we.zip`;
@@ -375,7 +377,7 @@ export default function App() {
                 return;
             }
 
-            const bakedEntries = bakePreview(bundle.entries);
+            const bakedEntries = bakePreview(bundle.entries, id);
             if (bakedEntries !== bundle.entries) appendLog(t("app.overlayBaked"));
             const result = await WE.publish({
                 id, title, entries: bakedEntries,

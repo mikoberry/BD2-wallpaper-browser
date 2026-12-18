@@ -6,22 +6,19 @@ interface Props {
     currentGroup: string | null;
     search: string;
     onSearch: (value: string) => void;
-    filterMissing: boolean;
-    onToggleFilter: () => void;
     loading: boolean;
     error: string | null;
     onSelect: (group: string) => void;
 }
 
 export function SkinList({
-    skins, currentGroup, search, onSearch, filterMissing, onToggleFilter,
+    skins, currentGroup, search, onSearch,
     loading, error, onSelect,
 }: Props) {
     const t = useT();
     const q = search.toLowerCase().trim();
-    let list = skins.filter((s) => !q || s.group.toLowerCase().includes(q)
+    const list = skins.filter((s) => !q || s.group.toLowerCase().includes(q)
         || s.items.some((i) => String(i.id).toLowerCase().includes(q)));
-    if (filterMissing) list = list.filter((s) => s.quick === "missing" || s.quick === "mismatch");
 
     let body;
     if (loading) {
@@ -62,14 +59,6 @@ export function SkinList({
                     value={search}
                     onChange={(e) => onSearch(e.target.value)}
                 />
-                <button
-                    id="filter-missing"
-                    className={filterMissing ? "primary" : ""}
-                    title={t("app.onlyMissingTitle")}
-                    onClick={onToggleFilter}
-                >
-                    {t("app.onlyMissing")}
-                </button>
             </div>
             <div id="skin-list" className="skin-list">{body}</div>
         </aside>

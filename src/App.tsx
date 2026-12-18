@@ -46,7 +46,6 @@ export default function App() {
     const [files, setFiles] = useState<AssetFile[]>([]);
     const [detailData, setDetailData] = useState<DetailData | null>(null);
     const [search, setSearch] = useState("");
-    const [filterMissing, setFilterMissing] = useState(false);
     const [packageStatus, setPackageStatus] = useState<PackageStatus | null>(null);
     const [listLoading, setListLoading] = useState(false);
     const [listError, setListError] = useState<string | null>(null);
@@ -411,8 +410,6 @@ export default function App() {
                     currentGroup={currentGroup}
                     search={search}
                     onSearch={setSearch}
-                    filterMissing={filterMissing}
-                    onToggleFilter={() => setFilterMissing((v) => !v)}
                     loading={listLoading}
                     error={listError}
                     onSelect={(g) => void selectGroup(g)}

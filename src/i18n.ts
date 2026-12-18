@@ -14,8 +14,6 @@ const MESSAGES: Record<string, Strings> = {
     "app.title": { zh: "BD2 资源浏览器", en: "BD2 Asset Browser", ja: "BD2 アセットブラウザ", ko: "BD2 리소스 브라우저" },
     "app.language": { zh: "界面语言", en: "Language", ja: "表示言語", ko: "인터페이스 언어" },
     "app.search": { zh: "搜索皮肤名 / 角色…", en: "Search skin / character…", ja: "スキン名 / キャラクターを検索…", ko: "스킨 이름 / 캐릭터 검색…" },
-    "app.onlyMissing": { zh: "仅缺失", en: "Missing only", ja: "未ダウンロードのみ", ko: "누락만" },
-    "app.onlyMissingTitle": { zh: "只显示含缺失资源的皮肤", en: "Show only skins with missing assets", ja: "未ダウンロードのアセットがあるスキンのみ表示", ko: "누락된 리소스가 있는 스킨만 표시" },
     "app.loading": { zh: "加载中…", en: "Loading…", ja: "読み込み中…", ko: "불러오는 중…" },
     "app.expanding": { zh: "展开中…", en: "Expanding…", ja: "展開中…", ko: "펼치는 중…" },
     "app.expandingGroup": { zh: "正在展开 {group} 的资源列表…", en: "Expanding assets for {group}…", ja: "{group} のリソース一覧を展開中…", ko: "{group} 리소스 목록을 펼치는 중…" },

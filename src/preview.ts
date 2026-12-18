@@ -16,15 +16,23 @@ function styleOf(html: string): string {
     return match ? match[1] : "";
 }
 
-function configFor(code: CodeLayer, id: string): string {
+function configFor(
+    code: CodeLayer,
+    id: string,
+    overlay: Record<string, unknown> | null,
+    composition: Record<string, unknown> | null,
+): string {
     let config: Record<string, unknown> = {};
     try { config = JSON.parse(code["wallpaper.config.json"] || "{}") as Record<string, unknown>; } catch { /* ignore */ }
-    const composition = (config.composition && typeof config.composition === "object"
-        ? config.composition : {}) as Record<string, unknown>;
-    composition.defaultCharacter = id;
-    composition.defaultLoop = 1;
-    composition.autoplay = true;
-    config.composition = composition;
+    // Fold back whatever was chosen in a previous preview tab (posted to us
+    // and held in memory) so reopening a preview restores the same look/voice
+    // instead of falling back to the shipped factory config (empty overlay).
+    const merged = mergeRecord(config.composition, composition);
+    merged.defaultCharacter = id;
+    merged.defaultLoop = 1;
+    merged.autoplay = true; // preview always plays on open; not user-configurable here
+    config.composition = merged;
+    if (overlay) config.overlay = mergeRecord(config.overlay, overlay);
     return `${JSON.stringify(config, null, 2)}\n`;
 }
 
@@ -32,7 +40,14 @@ function configFor(code: CodeLayer, id: string): string {
  *  `debug` opts the page into the debug dock. It is injected as a global flag
  *  instead of a URL query because appending `?debug=1` to a blob: URL makes the
  *  browser treat it as part of the opaque blob path (ERR_FILE_NOT_FOUND). */
-export function open(id: string, entries: BundleEntry[], code: CodeLayer, debug = false): string {
+export function open(
+    id: string,
+    entries: BundleEntry[],
+    code: CodeLayer,
+    debug = false,
+    overlay: Record<string, unknown> | null = null,
+    composition: Record<string, unknown> | null = null,
+): string {
     // Each bundle file becomes a blob URL keyed by its relative path. The
     // wallpaper's own paths (data/..., assets/scenes/...) are used verbatim.
     const files: Record<string, string> = {};
@@ -40,7 +55,7 @@ export function open(id: string, entries: BundleEntry[], code: CodeLayer, debug 
         files[entry.name] = URL.createObjectURL(new Blob([entry.data as BlobPart]));
     }
     files["wallpaper.config.json"] = URL.createObjectURL(
-        new Blob([configFor(code, id)]),
+        new Blob([configFor(code, id, overlay, composition)]),
     );
 
     const shim = `
@@ -62,7 +77,13 @@ export function open(id: string, entries: BundleEntry[], code: CodeLayer, debug 
       })();
     `;
 
-    const app = String(code["assets/app.js"] || "");
+    // The inlined shipped-config constant is what the app reads at runtime,
+    // not wallpaper.config.json. Fold any choices posted back from a previous
+    // preview tab into that constant so reopening restores the same look/voice
+    // instead of falling back to the empty factory overlay.
+    const app = bakeAppConfig(
+        String(code["assets/app.js"] || ""), overlay, composition,
+    );
     const css = styleOf(code["index.html"]);
     // A blob URL cannot carry a query string: `blob:file:///uuid?debug=1` is
     // parsed as a different (nonexistent) blob. Inject a global flag instead;
@@ -89,50 +110,119 @@ export function open(id: string, entries: BundleEntry[], code: CodeLayer, debug 
     return url;
 }
 
-const OVERLAY_STORAGE_KEY = "bd2-wallpaper.overlay.v2";
-const COMPOSITION_STORAGE_KEY = "bd2-wallpaper.composition";
-const APP_SCRIPT_MARKER = '<script defer src="./assets/app.js"></script>';
+const CONFIG_ENTRY = "wallpaper.config.json";
+const APP_ENTRY = "assets/app.js";
 
-/** Inject one or more localStorage writes before the deferred app.js so the
- *  wallpaper's loaders read them on first render. Values are double-stringified
- *  into quoted JS string literals (a single stringify yields a bare object that
- *  setItem() turns into "[object Object]"), and `<` is escaped so no value can
- *  close the inline script early. */
-function bakeStorage(
-    entries: BundleEntry[], values: Array<{ key: string; value: Record<string, unknown> }>,
-): BundleEntry[] {
-    if (!values.length) return entries;
-    let scripts = "";
-    for (const { key, value } of values) {
-        const payload = JSON.stringify(JSON.stringify(value)).replace(/</g, "\\u003c");
-        scripts += `<script>try{localStorage.setItem(${JSON.stringify(key)},${payload})}catch(e){}</script>\r\n  `;
+/**
+ * The wallpaper is a file:// build: at compile time it inlined the shipped
+ * config into app.js as a JS object literal (`const yu={overlay:{...},...}`),
+ * and at runtime it reads THAT constant — never wallpaper.config.json. So
+ * writing the JSON file alone has no effect. We must fold preview choices into
+ * the inlined literal too.
+ *
+ * The literal is loose JS (bare keys, `!0`/`!1`, `.45`), not strict JSON, so we
+ * locate it by a stable marker and let `Function` parse it, then re-emit strict
+ * JSON (which is valid JS). Everything we don't touch (transforms, defaults)
+ * is preserved. If parsing ever fails after a wallpaper rebuild, we leave the
+ * code untouched rather than ship a broken app.js.
+ */
+const SHIPPED_MARKER = 'overlay:{accent:"';
+
+function findObjectEnd(text: string, start: number): number {
+    let depth = 0;
+    let inStr = false;
+    let quote = "";
+    let escaped = false;
+    for (let i = start; i < text.length; i++) {
+        const ch = text[i];
+        if (inStr) {
+            if (escaped) { escaped = false; continue; }
+            if (ch === "\\") { escaped = true; continue; }
+            if (ch === quote) inStr = false;
+            continue;
+        }
+        if (ch === '"' || ch === "'" || ch === "`") { inStr = true; quote = ch; continue; }
+        if (ch === "{") depth++;
+        else if (ch === "}") {
+            depth--;
+            if (depth === 0) return i;
+        }
     }
-    return entries.map((entry) => {
-        if (entry.name !== "index.html") return entry;
-        const html = String(entry.data);
-        if (!html.includes(APP_SCRIPT_MARKER)) return entry;
-        return { ...entry, data: html.replace(APP_SCRIPT_MARKER, `${scripts}${APP_SCRIPT_MARKER}`) };
-    });
+    return -1;
+}
+
+function bakeAppConfig(
+    appJs: string,
+    overlay: Record<string, unknown> | null,
+    composition: Record<string, unknown> | null,
+): string {
+    if (!overlay && !composition) return appJs;
+    const markerAt = appJs.indexOf(SHIPPED_MARKER);
+    if (markerAt < 0) return appJs;
+    const brace = appJs.lastIndexOf("{", markerAt);
+    const end = findObjectEnd(appJs, brace);
+    if (brace < 0 || end < 0) return appJs;
+    const literal = appJs.slice(brace, end + 1);
+    let shipped: Record<string, unknown>;
+    try {
+        shipped = Function(`return (${literal})`)() as Record<string, unknown>;
+        if (!shipped || typeof shipped !== "object") return appJs;
+    } catch {
+        return appJs;
+    }
+    if (overlay) shipped.overlay = mergeRecord(shipped.overlay, overlay);
+    if (composition) shipped.composition = mergeRecord(shipped.composition, composition);
+    const replacement = JSON.stringify(shipped);
+    return appJs.slice(0, brace) + replacement + appJs.slice(end + 1);
+}
+
+function mergeRecord(
+    base: unknown, patch: unknown,
+): Record<string, unknown> {
+    const out: Record<string, unknown> = base && typeof base === "object" && !Array.isArray(base)
+        ? { ...(base as Record<string, unknown>) } : {};
+    if (patch && typeof patch === "object" && !Array.isArray(patch)) {
+        for (const [key, value] of Object.entries(patch as Record<string, unknown>)) {
+            out[key] = value && typeof value === "object" && !Array.isArray(value)
+                ? mergeRecord(out[key], value) : value;
+        }
+    }
+    return out;
 }
 
 /**
- * Bake the overlay the user picked in the preview dock into a bundle's
- * index.html. See bakeStorage for the double-stringify / escaping rationale.
+ * Fold the choices made in the preview tab into the bundle's shipped defaults.
+ * Two places are updated because the wallpaper reads both:
+ *
+ *   - wallpaper.config.json — the human-readable config file (kept in sync).
+ *   - assets/app.js         — the inlined shipped-config constant that the
+ *                             file:// build actually reads at runtime.
+ *
+ * We deliberately do NOT write localStorage: that is the user's own channel
+ * (settings tuned in the wallpaper panel). The wallpaper deep-merges saved
+ * localStorage values over these shipped defaults, so user edits still win:
+ *   - shipped defaults = look/voice picked at export time
+ *   - localStorage     = whatever the user changes while running it
+ * "Restore initial settings" clears localStorage and falls back to these
+ * baked-in defaults, so it now returns to what was chosen during preview.
  */
-export function bakeOverlay(
+export function bakeConfig(
     entries: BundleEntry[],
     overlay: Record<string, unknown> | null,
-): BundleEntry[] {
-    if (!overlay) return entries;
-    return bakeStorage(entries, [{ key: OVERLAY_STORAGE_KEY, value: overlay }]);
-}
-
-/** Bake the voice + animation version chosen in preview into the bundle, so
- *  the wallpaper starts on the same tracks that were previewed. */
-export function bakeComposition(
-    entries: BundleEntry[],
     composition: Record<string, unknown> | null,
 ): BundleEntry[] {
-    if (!composition) return entries;
-    return bakeStorage(entries, [{ key: COMPOSITION_STORAGE_KEY, value: composition }]);
+    if (!overlay && !composition) return entries;
+    return entries.map((entry) => {
+        if (entry.name === CONFIG_ENTRY) {
+            let config: Record<string, unknown> = {};
+            try { config = JSON.parse(String(entry.data) || "{}") as Record<string, unknown>; } catch { /* ignore */ }
+            if (overlay) config.overlay = mergeRecord(config.overlay, overlay);
+            if (composition) config.composition = mergeRecord(config.composition, composition);
+            return { ...entry, data: `${JSON.stringify(config, null, 2)}\n` };
+        }
+        if (entry.name === APP_ENTRY) {
+            return { ...entry, data: bakeAppConfig(String(entry.data), overlay, composition) };
+        }
+        return entry;
+    });
 }

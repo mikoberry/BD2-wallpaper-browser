@@ -136,11 +136,11 @@ export default function App() {
     }, [appendLog]);
 
     // Apply both preview-time choices (look + voice/animation version) to a
-    // bundle before zipping/publishing. Identity return means nothing to bake.
+    // bundle's wallpaper.config.json before zipping/publishing. They become the
+    // shipped defaults; the user's own runtime settings live in localStorage
+    // and are merged over these by the wallpaper, so nothing gets overwritten.
     const bakePreview = useCallback((entries: Awaited<ReturnType<typeof C.buildExportEntries>>["entries"]) => {
-        const withOverlay = PV.bakeOverlay(entries, previewOverlayRef.current);
-        const baked = PV.bakeComposition(withOverlay, previewCompositionRef.current);
-        return baked;
+        return PV.bakeConfig(entries, previewOverlayRef.current, previewCompositionRef.current);
     }, []);
 
     const pruneCacheIfNeeded = useCallback(async (keepUrls: string[]) => {
@@ -336,7 +336,8 @@ export default function App() {
         replaceLog(t("app.previewStart", { id }));
         try {
             const { entries } = await buildBundle(id);
-            const url = PV.open(id, entries, codeLayer, true);
+            const url = PV.open(id, entries, codeLayer, true,
+                previewOverlayRef.current, previewCompositionRef.current);
             const win = window.open(url, "_blank");
             if (!win) appendLog(t("app.previewBlocked"));
         } catch (error) {

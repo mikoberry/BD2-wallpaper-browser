@@ -47,18 +47,32 @@ header {
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 20px;
   padding: 10px 16px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: baseline; gap: 12px; }
+.header-right { display: flex; align-items: center; gap: 14px; }
+.header-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; padding: 0;
+  color: var(--muted); border: 1px solid transparent; border-radius: 5px;
+  transition: color .15s, background .15s, border-color .15s;
+}
+.header-link svg { width: 16px; height: 16px; }
+.header-link:hover, .header-link:focus-visible {
+  color: var(--accent); background: var(--panel-2); border-color: var(--line); outline: none;
+}
 .brand h1 { font-size: 18px; margin: 0; font-weight: 600; }
 :where(button, input, select, summary, .skin-card):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .locale-picker { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.locale-picker label { display: inline-flex; align-items: center; gap: 5px; }
+.locale-picker label svg { width: 14px; height: 14px; }
 .locale-picker select {
   background: var(--panel); color: var(--text);
   border: 1px solid var(--line); border-radius: 4px;
@@ -100,12 +114,14 @@ aside {
 .detail-head h2 { font-size: 18px; margin: 0 0 6px; line-height: 1.25; }
 .image-search {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 24px; height: 24px; padding: 0; margin-bottom: 6px;
-  background: transparent; border: 1px solid transparent; border-radius: 5px;
+  gap: 5px; height: 24px; padding: 0 8px 0 6px; margin-bottom: 6px;
+  background: transparent; border: 1px solid transparent; border-radius: 10px;
   color: var(--muted); cursor: pointer; flex: none;
+  font-size: 11px; line-height: 1;
   transition: color .15s, background .15s, border-color .15s;
 }
-.image-search svg { width: 15px; height: 15px; }
+.image-search svg { width: 14px; height: 14px; }
+.image-search span { white-space: nowrap; }
 .image-search:hover, .image-search:focus-visible {
   color: var(--accent); background: var(--panel-2); border-color: var(--line);
   outline: none;
@@ -136,13 +152,18 @@ aside {
 .stat.missing { color: var(--missing); }
 .stat.mismatch { color: var(--warn); }
 .help-button {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 2px 9px 2px 7px; border-radius: 10px;
-  font-size: 11px; color: var(--muted); background: transparent;
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-left: auto;                        /* 推到整行最右 */
+  padding: 4px 12px; border-radius: 12px;
+  font-size: 12px; font-weight: 600;
+  color: var(--accent);
+  background: rgba(110, 168, 254, .12);
+  border: 1px solid rgba(110, 168, 254, .42);
+  transition: background .15s, border-color .15s, color .15s;
 }
-.help-button svg { width: 13px; height: 13px; }
+.help-button svg { width: 14px; height: 14px; }
 .help-button:hover, .help-button:focus-visible {
-  color: var(--accent); border-color: var(--accent); outline: none;
+  color: #fff; background: #2b5fa8; border-color: #3d7fd8; outline: none;
 }
 .variant-list { color: var(--muted); font-size: 11px; margin-top: 4px; }
 .pack-bar {
@@ -212,7 +233,12 @@ aside {
   overflow: auto;
   white-space: pre-wrap;
 }
-.file-area { overflow: auto; flex: 1; }
+.file-area {
+  overflow: auto; flex: 1;
+  margin: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #2a2e39; vertical-align: middle; }
 th { position: sticky; top: 0; background: var(--panel); z-index: 1; color: var(--muted); font-weight: 500; }
@@ -283,6 +309,10 @@ td.kind { white-space: nowrap; }
 .help-modal-lead {
   margin: 0; padding: 14px 20px 4px;
   color: var(--muted); font-size: 12px;
+}
+.help-modal-note {
+  margin: 0; padding: 0 20px 6px;
+  color: var(--muted); font-size: 11px; opacity: .75;
 }
 .help-steps {
   list-style: none; margin: 0; padding: 10px 20px 16px;

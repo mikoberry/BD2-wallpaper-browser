@@ -156,7 +156,7 @@ export function DetailPanel(props: Props) {
                                     `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(data.group)}`,
                                     "_blank", "noopener,noreferrer",
                                 )}
-                            ><ImageSearchIcon /></button>
+                            ><ImageSearchIcon /><span>Google Image</span></button>
                         </div>
                         <div className="variant-list">
                             {data.items.map((i) => i.label || i.id).join(" · ")}
@@ -292,6 +292,7 @@ export function DetailPanel(props: Props) {
                             ><CloseIcon /></button>
                         </div>
                         <p className="help-modal-lead">{t("app.helpLead")}</p>
+                        <p className="help-modal-note">{t("app.helpNote")}</p>
                         <ol className="help-steps">
                             {HELP_STEPS.map((n) => (
                                 <li key={n}>

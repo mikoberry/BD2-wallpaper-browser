@@ -1,0 +1,148 @@
+{
+  "overlay": {
+    "accent": "#ff4d4d",
+    "clock": {
+      "enabled": true,
+      "placement": "card",
+      "color": "",
+      "anchor": "center-left",
+      "offsetX": 5,
+      "offsetY": -12.5,
+      "size": 130,
+      "use24Hour": true,
+      "tilt": true,
+      "beat": true,
+      "beatIntensity": 100,
+      "beatCurve": 1,
+      "labels": {
+        "locale": "zh-CN",
+        "aria": "当前时间与日期"
+      }
+    },
+    "spectrum": {
+      "enabled": false,
+      "variant": "curve",
+      "color": "",
+      "anchor": "bottom-center",
+      "width": "100vw",
+      "height": "14vh",
+      "offsetX": 0,
+      "offsetY": 0,
+      "size": 100,
+      "barCount": 128,
+      "intensity": 100,
+      "curve": 1
+    },
+    "albumArt": {
+      "enabled": true,
+      "variant": "type",
+      "color": "",
+      "textColor": "",
+      "spectrum": "auto",
+      "anchor": "center-left",
+      "offsetX": 3,
+      "offsetY": 10,
+      "size": 100,
+      "labels": {
+        "aria": "正在播放"
+      }
+    },
+    "ambient": {
+      "enabled": true,
+      "variant": "snow",
+      "color": "",
+      "density": 100,
+      "size": 100,
+      "intensity": 100,
+      "speed": 100
+    },
+    "light": {
+      "enabled": false,
+      "variant": "sun",
+      "anchor": "top-left",
+      "offsetX": 0,
+      "offsetY": 0,
+      "intensity": 100,
+      "size": 0,
+      "rays": 1,
+      "flare": 1,
+      "follow": 0.45,
+      "smoothing": 0.12,
+      "sway": 16,
+      "color": ""
+    },
+    "pointer": {
+      "enabled": false,
+      "trail": true,
+      "click": true,
+      "trailVariant": "glow",
+      "clickVariant": "ripple",
+      "color": "",
+      "size": 100,
+      "intensity": 100
+    },
+    "spotlight": {
+      "enabled": false,
+      "size": 420,
+      "feather": 0.45,
+      "dim": 0.72,
+      "glow": 0.22,
+      "darkColor": "#000000",
+      "lightColor": "#ffffff",
+      "smoothing": 0.05
+    },
+    "frame": {
+      "enabled": false,
+      "variant": "corners",
+      "inset": 28,
+      "thickness": 1.5,
+      "length": 56,
+      "size": 1,
+      "color": "",
+      "grid": "none",
+      "ticks": false,
+      "rec": "off",
+      "timecode": false,
+      "labels": false,
+      "theme": "light"
+    }
+  },
+  "composition": {
+    "parallax": {
+      "enabled": true,
+      "strength": 0.5
+    },
+    "clickAnimation": {
+      "enabled": false,
+      "clip": ""
+    },
+    "autoplay": true,
+    "volume": 27,
+    "defaultCharacter": "CutScene003502",
+    "defaultLoop": 2,
+    "language": "KR"
+  },
+  "transforms": {
+    "CutScene003502_loop:loop:prototype": {},
+    "CutScene004292_loop_2:loop:prototype": {
+      "CAB-c988127b1211a9a6392cd7b721c9588e:207780335197620682": {
+        "dx": 0,
+        "dy": -100,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "CAB-c988127b1211a9a6392cd7b721c9588e:-828648276573812278": {
+        "dx": 0,
+        "dy": -100,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "CAB-c988127b1211a9a6392cd7b721c9588e:-7899875219194639926": {
+        "dx": 0,
+        "dy": -100,
+        "scaleX": 1,
+        "scaleY": 1
+      }
+    }
+  }
+}

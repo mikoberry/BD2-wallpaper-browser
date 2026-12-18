@@ -8,8 +8,6 @@
     "build": "npm run typecheck && vite build",
     "typecheck": "tsc --noEmit",
     "build:code-layer": "node scripts/gen-standalone.mjs",
-    "sync:docs": "node -e \"const fs=require('fs');fs.rmSync('docs',{recursive:true,force:true});fs.cpSync('dist','docs',{recursive:true});fs.writeFileSync('docs/.nojekyll','')\"",
-    "deploy": "npm run build && npm run sync:docs",
     "start": "npm run build && node -e \"require('child_process').exec('start \\\"\\\" dist/index.html', { shell: true })\""
   },
   "dependencies": {

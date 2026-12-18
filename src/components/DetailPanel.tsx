@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type {
     AssetFile, DetailData, PackageStatus,
 } from "../types";
@@ -54,6 +54,38 @@ const ImageSearchIcon = () => (
     </svg>
 );
 
+const HelpIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.6 9a2.5 2.5 0 0 1 4.8.9c0 1.8-2.4 2.1-2.4 3.6" />
+        <path d="M12 17h.01" />
+    </svg>
+);
+
+const CloseIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+);
+
+const HELP_STEPS = [1, 2, 3, 4, 5, 6] as const;
+
+/** Render help copy with [[highlighted]] spans (paths and filenames to pay attention to). */
+function HelpBody({ text }: { text: string }) {
+    const parts = text.split(/\[\[|\]\]/);
+    return (
+        <>
+            {parts.map((part, i) =>
+                i % 2 === 1
+                    ? <mark key={i} className="help-highlight">{part}</mark>
+                    : part,
+            )}
+        </>
+    );
+}
+
 export function fmtBytes(n: number | undefined | null): string {
     if (n === undefined || n === null) return "—";
     if (n < 1024) return `${n} B`;
@@ -71,6 +103,16 @@ export function DetailPanel(props: Props) {
     const t = useT();
     const [cacheOpen, setCacheOpen] = useState(false);
     const [confirmClear, setConfirmClear] = useState(false);
+    const [helpOpen, setHelpOpen] = useState(false);
+
+    useEffect(() => {
+        if (!helpOpen) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setHelpOpen(false);
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [helpOpen]);
 
     if (!data) {
         const message = error
@@ -161,6 +203,13 @@ export function DetailPanel(props: Props) {
                             )}
                         </span>
                     )}
+                    <button
+                        type="button"
+                        className="help-button"
+                        title={t("app.help")}
+                        aria-label={t("app.help")}
+                        onClick={() => setHelpOpen(true)}
+                    ><HelpIcon />{t("app.help")}</button>
                 </div>
                 <div className="pack-bar">
                     <div className="pack-head">
@@ -220,6 +269,50 @@ export function DetailPanel(props: Props) {
                     className={`pack-log ${logVisible ? "" : "hidden"}`}
                 >{log}</pre>
             </div>
+            {helpOpen && (
+                <div
+                    className="modal-backdrop"
+                    role="presentation"
+                    onMouseDown={(e) => { if (e.target === e.currentTarget) setHelpOpen(false); }}
+                    onClick={(e) => { if (e.target === e.currentTarget) setHelpOpen(false); }}
+                >
+                    <div
+                        className="help-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={t("app.helpTitle")}
+                    >
+                        <div className="help-modal-head">
+                            <h3>{t("app.helpTitle")}</h3>
+                            <button
+                                type="button"
+                                className="help-modal-close"
+                                aria-label={t("app.helpClose")}
+                                onClick={() => setHelpOpen(false)}
+                            ><CloseIcon /></button>
+                        </div>
+                        <p className="help-modal-lead">{t("app.helpLead")}</p>
+                        <ol className="help-steps">
+                            {HELP_STEPS.map((n) => (
+                                <li key={n}>
+                                    <span className="help-step-num">{n}</span>
+                                    <div className="help-step-text">
+                                        <strong>{t(`app.helpStep${n}Title`)}</strong>
+                                        <p><HelpBody text={t(`app.helpStep${n}Body`)} /></p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                        <div className="help-modal-foot">
+                            <button
+                                type="button"
+                                className="primary"
+                                onClick={() => setHelpOpen(false)}
+                            >{t("app.helpClose")}</button>
+                        </div>
+                    </div>
+                </div>
+            )}
             <div id="file-area" className="file-area">
                 {files.length ? (
                     <table>

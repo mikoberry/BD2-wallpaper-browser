@@ -1,22 +1,24 @@
-# BD2 资源浏览器
+# BD2 Wallpaper Asset Browser
 
-一个用于浏览、预览和导出《棕色尘埃2》（Brown Dust 2）壁纸资源的网页工具。
+A web tool to browse, preview, and export Brown Dust 2 wallpaper assets.
 
-## 它能做什么
+[中文](README_zh.md)
 
-- 浏览游戏角色与皮肤资源列表，按分组查看
-- 在浏览器中直接预览壁纸效果，查看动画与语音
-- 按需下载资源，并导出为可用的壁纸包
-- 支持中文、英文、日文、韩文四种语言界面
+## How to use
 
-## 如何使用
+Open the online version: [https://mikoberry.github.io/BD2-wallpaper-browser/](https://mikoberry.github.io/BD2-wallpaper-browser/)
 
-打开在线版本：
+1. Pick a skin from the left list.
+2. Click **Download all** to fetch its assets.
+3. Click **Preview** to open it in a new tab — use the bottom debug dock to tweak the overlay, voice, and animation. Your changes become the exported wallpaper's defaults.
+4. Back on this page, click **Export ZIP** for a standalone web bundle, or **Export to WE local folder** to install it in Wallpaper Engine.
 
-[https://mikoberry.github.io/BD2-wallpaper-browser/](https://mikoberry.github.io/BD2-wallpaper-browser/)
+Downloaded assets are cached in your browser, so you only fetch them once.
 
-资源会缓存在当前浏览器中，下载过的文件下次打开无需重复下载。
+## Local use
 
-## 本地使用
+Open `dist/index.html` by double-clicking — no installation needed.
 
-进入 `dist` 目录，双击 `index.html` 即可在浏览器中打开，无需安装任何东西。
+## Reference
+
+Based on [Jelosus2/BD2-L2D-Viewer](https://github.com/Jelosus2/BD2-L2D-Viewer).

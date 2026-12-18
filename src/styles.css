@@ -135,6 +135,15 @@ aside {
 .stat.ok { color: var(--ok); }
 .stat.missing { color: var(--missing); }
 .stat.mismatch { color: var(--warn); }
+.help-button {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 9px 2px 7px; border-radius: 10px;
+  font-size: 11px; color: var(--muted); background: transparent;
+}
+.help-button svg { width: 13px; height: 13px; }
+.help-button:hover, .help-button:focus-visible {
+  color: var(--accent); border-color: var(--accent); outline: none;
+}
 .variant-list { color: var(--muted); font-size: 11px; margin-top: 4px; }
 .pack-bar {
   margin-top: 14px;
@@ -234,6 +243,85 @@ td.kind { white-space: nowrap; }
   .pack-head { flex-wrap: wrap; }
   .pack-buttons { width: 100%; justify-content: flex-start; }
 }
+/* ---- how-to modal ---- */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  background: rgba(8, 10, 14, .72);
+  backdrop-filter: blur(2px);
+}
+.help-modal {
+  width: min(520px, 100%);
+  max-height: min(86vh, 720px);
+  display: flex; flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+  animation: modal-in .16s ease-out;
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+.help-modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.help-modal-head h3 { margin: 0; font-size: 16px; line-height: 1.3; }
+.help-modal-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0;
+  border-color: transparent; background: transparent; color: var(--muted);
+}
+.help-modal-close svg { width: 16px; height: 16px; }
+.help-modal-close:hover, .help-modal-close:focus-visible {
+  color: var(--text); border-color: var(--line); outline: none;
+}
+.help-modal-lead {
+  margin: 0; padding: 14px 20px 4px;
+  color: var(--muted); font-size: 12px;
+}
+.help-steps {
+  list-style: none; margin: 0; padding: 10px 20px 16px;
+  overflow-y: auto;
+}
+.help-steps li {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 10px 0;
+}
+.help-steps li + li { border-top: 1px solid var(--line); }
+.help-step-num {
+  flex: none;
+  width: 22px; height: 22px; margin-top: 1px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: var(--panel-2); border: 1px solid var(--line);
+  color: var(--accent); font-size: 11px; font-weight: 600;
+}
+.help-step-text strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.help-step-text p {
+  margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55;
+}
+.help-highlight {
+  color: var(--warn);
+  background: rgba(229, 185, 92, .12);
+  border: 1px solid rgba(229, 185, 92, .4);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.help-modal-foot {
+  display: flex; justify-content: flex-end;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .progress-fill { transition: none; }
+  .help-modal { animation: none; }
 }

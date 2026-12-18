@@ -89,7 +89,7 @@ export function open(id: string, entries: BundleEntry[], code: CodeLayer, debug 
     return url;
 }
 
-const OVERLAY_STORAGE_KEY = "bd2-wallpaper.overlay";
+const OVERLAY_STORAGE_KEY = "bd2-wallpaper.overlay.v2";
 const COMPOSITION_STORAGE_KEY = "bd2-wallpaper.composition";
 const APP_SCRIPT_MARKER = '<script defer src="./assets/app.js"></script>';
 

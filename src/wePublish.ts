@@ -20,22 +20,9 @@ const DESCRIPTION = [
     "Designed primarily for 1080p 16:9 screens; other aspect ratios can be tuned in the settings.",
 ];
 
-const FOLLOW_BANNER =
-    "<center>" +
-    '<h3><b><font color=#FFC83D>⚙️ Click the settings button in the bottom-right corner to customize ⚙️</font></b></h3>' +
-    '<h3><b><font color=#FFC83D>⚙️ 点击页面右下角设置按钮可以自定义设置 ⚙️</font></b></h3>' +
-    "<hr>" +
-    '<img src="https://github.com/mikoberry.png?size=140" width="140" alt="mikoberry" />' +
-    "<h4>✨ 喜欢这款壁纸的话，别忘了点个赞和订阅哦！❤️</h4>" +
-    "<h5>👍 🔔</h5>" +
-    "<h5>🌟 你的每一个赞、每一次订阅，都是我持续创作、分享更多壁纸的动力！💖</h5>" +
-    "<h4>🎀 感谢每一份支持！</h4>" +
-    "</center><hr><center>" +
-    "<h4>✨ If you enjoy this wallpaper, don't forget to Like &amp; Subscribe! ❤️</h4>" +
-    "<h5>👍 🔔</h5>" +
-    "<h5>🌟 Every like and every subscribe is what keeps me creating and sharing more wallpapers! 💖</h5>" +
-    "<h4>🎀 Thank you for every bit of support!</h4>" +
-    "</center>";
+// WE no longer renders HTML in property-panel text labels. These are now
+// plain-text native properties: title / group / text (see pitfalls.md #85.1).
+const FOLLOW_BANNER = "⚙️ 点击页面右下角设置按钮可自定义 / Click the bottom-right settings button to customize";
 
 /** Translations for the "Show Setting Button" property toggle in WE's面板. */
 const LOCALIZATION: Record<string, Record<string, string>> = {
@@ -48,10 +35,10 @@ const LOCALIZATION: Record<string, Record<string, string>> = {
 /** The bool toggle labelled by the `user_setting` localization token. */
 const SETTING_PROPERTY = { index: 0, order: 100, text: "user_setting", type: "bool", value: true };
 
-const SECTION_ABOUT = "<hr><h3>ℹ️ 关于 About</h3>";
+const SECTION_ABOUT = "ℹ️ 关于 About";
 const CREDITS =
-    "二次元角色立绘壁纸，基于 Spine 模型。" +
-    "<br/><h6>非官方同人作品，角色与素材版权归原作所有。Fan-made and unofficial — all character assets belong to their respective owners.</h6>";
+    "二次元角色立绘壁纸，基于 Spine 模型。非官方同人作品，角色与素材版权归原作所有。" +
+    "Fan-made and unofficial — all character assets belong to their respective owners. github.com/mikoberry";
 
 type Json = Record<string, unknown>;
 
@@ -83,9 +70,9 @@ function generatedProject(title: string, preview: string): Json {
                     value: "0 0 0",
                 },
                 setting: SETTING_PROPERTY,
-                followBanner: { index: 1, order: 101, text: FOLLOW_BANNER, type: "text", value: false },
-                sectionAbout: { index: 2, order: 102, text: SECTION_ABOUT, type: "text", value: false },
-                credits: { index: 3, order: 103, text: CREDITS, type: "text", value: false },
+                followBanner: { index: 1, order: 101, text: FOLLOW_BANNER, type: "title", value: "" },
+                sectionAbout: { index: 2, order: 102, text: SECTION_ABOUT, type: "group", value: "" },
+                credits: { index: 3, order: 103, text: CREDITS, type: "text", alerttype: "none", value: "" },
             },
         },
     });

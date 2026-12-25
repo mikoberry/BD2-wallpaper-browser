@@ -10,12 +10,14 @@ import { useSyncExternalStore } from "react";
 import { Header } from "./components/Header";
 import { SkinList } from "./components/SkinList";
 import { DetailPanel, fmtBytes } from "./components/DetailPanel";
+import { Tutorial } from "./components/Tutorial";
 import type {
     AssetFile, Config, DetailData, DownloadProgress, PackageInfo,
     PackageStatus, SkinGroup,
 } from "./types";
 
 const CACHE_LIMIT_BYTES = 300 * 1024 * 1024;
+const TUTORIAL_SEEN_KEY = "bd2-asset-browser.tutorial-seen";
 
 function triggerDownload(bytes: Uint8Array, name: string): void {
     const blob = new Blob([bytes as BlobPart], { type: "application/zip" });
@@ -56,6 +58,20 @@ export default function App() {
     const [log, setLog] = useState("");
     const [logVisible, setLogVisible] = useState(false);
     const [cacheUsed, setCacheUsed] = useState(0);
+    // Show the guided walkthrough once on first visit, after the list and the
+    // first skin's details finish loading; the header button replays it anytime.
+    const [tutorialPending, setTutorialPending] = useState(() => {
+        try { return localStorage.getItem(TUTORIAL_SEEN_KEY) !== "1"; }
+        catch { return true; }
+    });
+    const [tutorialOpen, setTutorialOpen] = useState(false);
+    const tutorialPendingRef = useRef(tutorialPending);
+    tutorialPendingRef.current = tutorialPending;
+    const closeTutorial = useCallback(() => {
+        setTutorialOpen(false);
+        setTutorialPending(false);
+        try { localStorage.setItem(TUTORIAL_SEEN_KEY, "1"); } catch { /* ignore */ }
+    }, []);
     // Overlay look chosen in a preview tab's debug dock. Kept in memory so the
     // next export/deploy can bake it in; preview tabs post it back on change.
     const [previewOverlay, setPreviewOverlay] = useState<Record<string, unknown> | null>(null);
@@ -162,33 +178,6 @@ export default function App() {
         }
     }, [appendLog]);
 
-    // ---------------------------------------------------------------- skins ----
-    const loadSkins = useCallback(async (refresh = false, cfg: Config = config) => {
-        setListLoading(true);
-        setListError(null);
-        try {
-            const index = await C.getIndex(cfg.base, refresh);
-            const standing = await C.getStandingNames(cfg.base, refresh);
-            const groups = C.groupSkins(index, standing).map((g) => ({ ...g, indexed: true }));
-            setSkins(groups);
-            setMeta(t("app.meta", {
-                rev: index.revision ?? "?",
-                total: (index.items || []).length,
-                skins: groups.length,
-            }));
-        } catch (error) {
-            setListError((error as Error).message);
-        } finally {
-            setListLoading(false);
-        }
-    }, [config]);
-
-    useEffect(() => {
-        void loadSkins();
-        // Only run once on mount; manual refresh goes through the buttons.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
     // ---------------------------------------------------------------- detail ----
     const loadPackageStatus = useCallback(async (data: DetailData, cfg: Config = config) => {
         const roots = packRoots(data);
@@ -235,7 +224,7 @@ export default function App() {
         }
     }, [config, currentGroup, appendLog, loadPackageStatus]);
 
-    const selectGroup = useCallback(async (group: string, refresh = false) => {
+    const selectGroup = useCallback(async (group: string, refresh = false): Promise<boolean> => {
         // Bump before any await so rapid clicks can't let an older request
         // overwrite the newest selection.
         const token = ++selectToken.current;
@@ -249,7 +238,7 @@ export default function App() {
         setDetailLoading(true);
         try {
             const data = await C.expandGroup(config.base, group, config.langs, refresh);
-            if (token !== selectToken.current) return;
+            if (token !== selectToken.current) return false;
             setFiles(data.files);
             setDetailData(data);
             setDetailLoading(false);
@@ -261,14 +250,50 @@ export default function App() {
                 }
                 : s)));
             await loadPackageStatus(data);
-            if (token !== selectToken.current) return;
+            if (token !== selectToken.current) return false;
             await pruneCacheIfNeeded(data.files.map((f) => f.url));
+            return true;
         } catch (error) {
-            if (token !== selectToken.current) return;
+            if (token !== selectToken.current) return false;
             setDetailLoading(false);
             setDetailError((error as Error).message);
+            return false;
         }
     }, [config, loadPackageStatus, pruneCacheIfNeeded]);
+
+    // ---------------------------------------------------------------- skins ----
+    const loadSkins = useCallback(async (refresh = false, cfg: Config = config) => {
+        setListLoading(true);
+        setListError(null);
+        try {
+            const index = await C.getIndex(cfg.base, refresh);
+            const standing = await C.getStandingNames(cfg.base, refresh);
+            const groups = C.groupSkins(index, standing).map((g) => ({ ...g, indexed: true }));
+            setSkins(groups);
+            setMeta(t("app.meta", {
+                rev: index.revision ?? "?",
+                total: (index.items || []).length,
+                skins: groups.length,
+            }));
+            // Auto-select the first skin so the detail panel is populated on load.
+            // The first-visit tutorial waits until that selection completes.
+            if (groups.length) {
+                void selectGroup(groups[0].group).then((ok) => {
+                    if (ok && tutorialPendingRef.current) setTutorialOpen(true);
+                });
+            }
+        } catch (error) {
+            setListError(t("app.listLoadFailed", { msg: (error as Error).message }));
+        } finally {
+            setListLoading(false);
+        }
+    }, [config, selectGroup]);
+
+    useEffect(() => {
+        void loadSkins();
+        // Only run once on mount; manual refresh goes through the buttons.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     // -------------------------------------------------------------- download ----
     const downloadAll = useCallback(async () => {
@@ -406,7 +431,7 @@ export default function App() {
 
     return (
         <>
-            <Header locale={locale} meta={meta} />
+            <Header locale={locale} meta={meta} onStartTutorial={() => setTutorialOpen(true)} />
             <main>
                 <SkinList
                     skins={skins}
@@ -414,6 +439,7 @@ export default function App() {
                     search={search}
                     onSearch={setSearch}
                     loading={listLoading}
+                    detailLoading={detailLoading}
                     error={listError}
                     onSelect={(g) => void selectGroup(g)}
                 />
@@ -437,6 +463,7 @@ export default function App() {
                     onDeploy={(id) => void runDeploy(id)}
                 />
             </main>
+            {tutorialOpen && <Tutorial onClose={closeTutorial} />}
         </>
     );
 }

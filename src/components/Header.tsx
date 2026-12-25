@@ -4,6 +4,7 @@ import { useT } from "../useT";
 interface Props {
     locale: Locale;
     meta: string;
+    onStartTutorial: () => void;
 }
 
 const GithubIcon = () => (
@@ -27,7 +28,15 @@ const LanguageIcon = () => (
     </svg>
 );
 
-export function Header({ meta, locale }: Props) {
+const CompassIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m15.5 8.5-2.2 5-5 2.2 2.2-5z" />
+    </svg>
+);
+
+export function Header({ meta, locale, onStartTutorial }: Props) {
     const t = useT();
 
     return (
@@ -37,6 +46,12 @@ export function Header({ meta, locale }: Props) {
                 <span id="meta" className="muted">{meta}</span>
             </div>
             <div className="header-right">
+                <button
+                    type="button"
+                    className="tutorial-trigger"
+                    title={t("app.help")}
+                    onClick={onStartTutorial}
+                ><CompassIcon /><span>{t("app.help")}</span></button>
                 <div className="locale-picker">
                     <label htmlFor="lang-picker"><LanguageIcon />{t("app.language")}</label>
                     <select id="lang-picker" value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>

@@ -86,6 +86,30 @@ function HelpBody({ text }: { text: string }) {
     );
 }
 
+const SKELETON_ROWS = [72, 58, 86, 64, 78, 52, 80, 60];
+
+/** Placeholder table shown while a skin's asset list is being expanded. */
+function SkeletonTable() {
+    return (
+        <div className="skeleton-table" aria-hidden="true">
+            <div className="skeleton-row skeleton-head">
+                <span className="skeleton-bar" style={{ width: "45%" }} />
+                <span className="skeleton-bar" style={{ width: "55%" }} />
+                <span className="skeleton-bar" style={{ width: "65%" }} />
+                <span className="skeleton-bar" style={{ width: "45%" }} />
+            </div>
+            {SKELETON_ROWS.map((width, i) => (
+                <div className="skeleton-row" key={i}>
+                    <span className="skeleton-bar" style={{ width: `${width}%` }} />
+                    <span className="skeleton-bar" style={{ width: "55%" }} />
+                    <span className="skeleton-bar" style={{ width: `${70 + (i % 3) * 8}%` }} />
+                    <span className="skeleton-bar" style={{ width: "45%" }} />
+                </div>
+            ))}
+        </div>
+    );
+}
+
 export function fmtBytes(n: number | undefined | null): string {
     if (n === undefined || n === null) return "—";
     if (n < 1024) return `${n} B`;
@@ -120,9 +144,16 @@ export function DetailPanel(props: Props) {
         return (
             <section id="detail">
                 <div id="detail-head" className="detail-head">
-                    <div className={loading && !error ? "loading" : "empty"}>{message}</div>
+                    {loading && !error
+                        ? <div className="detail-loading-head" role="status" aria-live="polite">
+                            <span className="spinner spinner-lg" aria-hidden="true" />
+                            <span>{message}</span>
+                        </div>
+                        : <div className="empty">{message}</div>}
                 </div>
-                <div id="file-area" className="file-area" />
+                <div id="file-area" className="file-area">
+                    {loading && !error && <SkeletonTable />}
+                </div>
             </section>
         );
     }
@@ -206,10 +237,10 @@ export function DetailPanel(props: Props) {
                     <button
                         type="button"
                         className="help-button"
-                        title={t("app.help")}
-                        aria-label={t("app.help")}
+                        title={t("app.weImportHelp")}
+                        aria-label={t("app.weImportHelp")}
                         onClick={() => setHelpOpen(true)}
-                    ><HelpIcon />{t("app.help")}</button>
+                    ><HelpIcon />{t("app.weImportHelp")}</button>
                 </div>
                 <div className="pack-bar">
                     <div className="pack-head">

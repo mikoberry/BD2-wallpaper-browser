@@ -7,13 +7,14 @@ interface Props {
     search: string;
     onSearch: (value: string) => void;
     loading: boolean;
+    detailLoading: boolean;
     error: string | null;
     onSelect: (group: string) => void;
 }
 
 export function SkinList({
     skins, currentGroup, search, onSearch,
-    loading, error, onSelect,
+    loading, detailLoading, error, onSelect,
 }: Props) {
     const t = useT();
     const q = search.toLowerCase().trim();
@@ -22,9 +23,9 @@ export function SkinList({
 
     let body;
     if (loading) {
-        body = <div className="loading">{t("app.loading")}</div>;
+        body = <div className="loading"><span className="spinner" aria-hidden="true" />{t("app.loading")}</div>;
     } else if (error) {
-        body = <div className="empty">{error}</div>;
+        body = <div className="empty" role="alert">{error}</div>;
     } else if (!list.length) {
         body = <div className="empty">{t("app.noMatch")}</div>;
     } else {
@@ -44,7 +45,11 @@ export function SkinList({
                 }}
             >
                 <span className="skin-name" title={s.group}>{s.group}</span>
-                <span className="skin-count">{s.items.length}</span>
+                <span className="skin-count">
+                    {detailLoading && s.group === currentGroup
+                        ? <span className="spinner spinner-sm" role="status" aria-label={t("app.loading")} />
+                        : s.items.length}
+                </span>
             </div>
         ));
     }

@@ -144,11 +144,8 @@ function detect(): Locale {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved && LOCALES.some((l) => l.code === saved)) return saved as Locale;
     } catch { /* ignore */ }
-    const nav = (navigator.language || "zh").toLowerCase();
-    if (nav.startsWith("ja")) return "ja";
-    if (nav.startsWith("ko")) return "ko";
-    if (nav.startsWith("en")) return "en";
-    return "zh";
+    const nav = (navigator.language || "en").toLowerCase().slice(0, 2);
+    return LOCALES.some((l) => l.code === nav) ? (nav as Locale) : "en";
 }
 
 let locale: Locale = detect();

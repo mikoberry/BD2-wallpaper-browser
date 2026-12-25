@@ -429,6 +429,8 @@ export default function App() {
         }
     }, [config, currentGroup, appendLog, replaceLog, exportWeZip, bakePreview]);
 
+    const currentSkin = skins.find((s) => s.group === currentGroup);
+
     return (
         <>
             <Header locale={locale} meta={meta} onStartTutorial={() => setTutorialOpen(true)} />
@@ -445,6 +447,8 @@ export default function App() {
                 />
                 <DetailPanel
                     data={detailData}
+                    thumb={currentSkin?.thumb}
+                    thumbFallback={currentSkin?.thumbFallback}
                     files={files}
                     loading={detailLoading}
                     currentGroup={currentGroup}

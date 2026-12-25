@@ -3,9 +3,12 @@ import type {
     AssetFile, DetailData, PackageStatus,
 } from "../types";
 import { useT } from "../useT";
+import { ThumbImg } from "./ThumbImg";
 
 interface Props {
     data: DetailData | null;
+    thumb?: string;
+    thumbFallback?: string;
     files: AssetFile[];
     loading: boolean;
     currentGroup: string | null;
@@ -120,7 +123,7 @@ export function fmtBytes(n: number | undefined | null): string {
 
 export function DetailPanel(props: Props) {
     const {
-        data, files, loading, currentGroup, packageStatus,
+        data, thumb, thumbFallback, files, loading, currentGroup, packageStatus,
         downloading, packBusy, log, logVisible, error, onDownloadAll,
         onPreview, onExport, onDeploy, cacheUsed, cacheLimit, onClearCache,
     } = props;
@@ -177,6 +180,7 @@ export function DetailPanel(props: Props) {
                 <div className="detail-head-top">
                     <div className="detail-title">
                         <div className="detail-title-row">
+                            <ThumbImg className="detail-thumb" src={thumb} fallback={thumbFallback} />
                             <h2>{data.group}</h2>
                             <button
                                 type="button"

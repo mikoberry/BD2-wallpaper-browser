@@ -1,5 +1,6 @@
 import type { SkinGroup } from "../types";
 import { useT } from "../useT";
+import { ThumbImg } from "./ThumbImg";
 
 interface Props {
     skins: SkinGroup[];
@@ -44,23 +45,7 @@ export function SkinList({
                     }
                 }}
             >
-                {s.thumb && (
-                    <img
-                        className="skin-thumb"
-                        src={s.thumb}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        onError={(e) => {
-                            const img = e.currentTarget;
-                            if (s.thumbFallback && img.src !== s.thumbFallback) {
-                                img.src = s.thumbFallback;
-                            } else {
-                                img.style.display = "none";
-                            }
-                        }}
-                    />
-                )}
+                <ThumbImg className="skin-thumb" src={s.thumb} fallback={s.thumbFallback} />
                 <span className="skin-name" title={s.group}>{s.group}</span>
                 <span className="skin-count">
                     {detailLoading && s.group === currentGroup

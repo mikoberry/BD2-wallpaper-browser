@@ -44,6 +44,23 @@ export function SkinList({
                     }
                 }}
             >
+                {s.thumb && (
+                    <img
+                        className="skin-thumb"
+                        src={s.thumb}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                            const img = e.currentTarget;
+                            if (s.thumbFallback && img.src !== s.thumbFallback) {
+                                img.src = s.thumbFallback;
+                            } else {
+                                img.style.display = "none";
+                            }
+                        }}
+                    />
+                )}
                 <span className="skin-name" title={s.group}>{s.group}</span>
                 <span className="skin-count">
                     {detailLoading && s.group === currentGroup

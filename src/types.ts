@@ -20,6 +20,10 @@ export interface SkinGroup {
     items: SkinItem[];
     quick?: QuickStatus;
     indexed?: boolean;
+    /** Online costume thumbnail URL (6-digit ID -> CDN / wiki image). */
+    thumb?: string;
+    /** Secondary source used when the primary CDN returns an error. */
+    thumbFallback?: string;
 }
 
 export type FileStatus = "ok" | "missing" | "error" | "size-mismatch" | "hash-mismatch";

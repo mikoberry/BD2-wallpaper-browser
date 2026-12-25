@@ -15,7 +15,7 @@
 import { t } from "./i18n";
 import type {
     AssetFile, BundleEntry, CatalogData, CodeLayer, Config, DetailData, DownloadProgress,
-    DownloadResult, IndexData, MediaEntry, PackageInfo, SceneData, SkinGroup, UrlRef,
+    DownloadResult, IndexData, MediaEntry, PackageInfo, SceneData, SkinGroup, SkinItem, UrlRef,
     } from "./types";
 
 const DB_NAME = "bd2-asset-browser";
@@ -259,16 +259,54 @@ export function skinName(label: string | undefined, itemId?: string, standing?: 
     return String(label || "").replace(/\s*-\s*(Full cutscene|Loop(?:\s*\d+)?)\s*$/i, "").trim();
 }
 
+/** Costume portraits extracted from the game client (same 256x256 art as the wiki),
+ * served through jsDelivr with ACAO *. A few files 403 on jsDelivr, so raw
+ * GitHub is kept as a fallback. */
+const THUMB_CDN = "https://cdn.jsdelivr.net/gh/Zormolo/Brown-Dust-2-Assets@main/assets/ui/costume_face";
+const THUMB_RAW = "https://raw.githubusercontent.com/Zormolo/Brown-Dust-2-Assets/main/assets/ui/costume_face";
+/** "Celia: The Curse" is 060401 in cutscenes / wiki but 101601 in standing-previews. */
+const THUMB_OVERRIDES: Record<string, string> = {
+    "060401": "https://static.wikitide.net/browndust2wiki/0/0a/Illust_inven_char060401.png",
+};
+
+export function thumbnailUrl(id: string | null): string | undefined {
+    if (!id || !/^\d{6}$/.test(id)) return undefined;
+    return THUMB_OVERRIDES[id] ?? `${THUMB_CDN}/illust_inven_char${id}.png`;
+}
+
+export function thumbnailFallbackUrl(id: string | null): string | undefined {
+    if (!id || !/^\d{6}$/.test(id) || THUMB_OVERRIDES[id]) return undefined;
+    return `${THUMB_RAW}/illust_inven_char${id}.png`;
+}
+
+/** Resolve a skin group to the 6-digit costume ID used by its standing/cutscene. */
+export function groupThumbnailId(items: SkinItem[], standing: StandingNames): string | null {
+    for (const item of items) {
+        const num = cutsceneNumber(item.id);
+        if (num && (standing[num] || THUMB_OVERRIDES[num])) return num;
+    }
+    return null;
+}
+
 export function groupSkins(index: IndexData, standing?: StandingNames): SkinGroup[] {
+    const names = standing || {};
     const groups = new Map<string, SkinGroup>();
     for (const item of index.items || []) {
-        const name = skinName(item.label, item.id, standing) || item.id;
+        const name = skinName(item.label, item.id, names) || item.id;
         if (!groups.has(name)) groups.set(name, { group: name, items: [] });
         groups.get(name)!.items.push({
             id: item.id, label: item.label, variant: item.variant, catalogUrl: item.catalogUrl,
         });
     }
-    return [...groups.values()].sort((a, b) => a.group.localeCompare(b.group));
+    const result = [...groups.values()].sort((a, b) => a.group.localeCompare(b.group));
+    for (const g of result) {
+        const id = groupThumbnailId(g.items, names);
+        const thumb = thumbnailUrl(id);
+        if (thumb) g.thumb = thumb;
+        const fallback = thumbnailFallbackUrl(id);
+        if (fallback) g.thumbFallback = fallback;
+    }
+    return result;
 }
 
 function safeUrl(url: string): string {
